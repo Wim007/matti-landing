@@ -27,7 +27,23 @@ function parseBody(req, cb) {
   });
 }
 
+// This page moved to the Slimme Maatjes site. Images stay available for older mails and pages.
+// To bring the old page back, remove REDIRECT_URL and the redirect below.
+const REDIRECT_URL = 'https://slimme-maatjes-website-productie-live-versie.up.railway.app/scholen';
+
+function isPageRequest(req) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+  const ext = path.extname(new URL(req.url, 'http://localhost').pathname);
+  return ext === '' || ext === '.html';
+}
+
 const server = http.createServer((req, res) => {
+  if (isPageRequest(req)) {
+    // Keep the query: links in mails to schools use ?ref=.
+    res.writeHead(302, { Location: REDIRECT_URL + new URL(req.url, 'http://localhost').search, 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
 
   if (req.method === 'POST' && req.url === '/api/pilot-aanmelding') {
     let body = '';
